@@ -1,9 +1,5 @@
-import 'dart:math';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_application_1/src/app.dart';
 import 'package:meta/meta.dart';
 
 import '../../../../models/user.dart';
@@ -25,12 +21,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       if (event.payload.username == "admin" &&
           event.payload.Password == "123") {
         emit(state.copyWith(isAuthen: true));
-        // if (navigatorState.currentContext != null) {
-        //   Navigator.pushReplacementNamed(
-        //     navigatorState.currentContext!,
-        //     AppRoute.home,
-        //   );
-        // }
       } else {
         emit(state.copyWith(isAuthen: false));
       }

@@ -35,69 +35,81 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Login Page"),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.pushNamed(context, AppRoute.counter);
-            },
-            icon: const Icon(Icons.home),
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(18.0),
-        child: SingleChildScrollView(
-          // ໃສ່ກັນໄວ້ເວລາ Keyboard ເດັ້ງຂຶ້ນມາຈໍຈະບໍ່ Error
-          child: Card(
-            child: Container(
-              padding: const EdgeInsets.all(18.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._buildTextFields(),
-                  const SizedBox(height: 20),
-                  ..._buildButtons(),
-                  BlocBuilder<LoginBloc, LoginState>(
-                    builder: (context, state) {
-                      return Text(
-                        "Is Authen: ${state.isAuthen}",
-                        style: state.isAuthen
-                            ? const TextStyle(color: Colors.green)
-                            : const TextStyle(color: Colors.red),
-                      );
-                    },
-                  ),
-                  const Divider(), // ເສັ້ນຄັ່ນ
-                  Row(
-                    children: [
-                      BlocBuilder<LoginBloc, LoginState>(
-                        builder: (context, state) {
-                          return Text(
-                            "Count: ${state.count}",
-                            style: const TextStyle(color: Colors.blue),
-                          );
-                        },
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          context.read<LoginBloc>().add(const LoginAddEvent());
-                        },
-                        icon: const Icon(Icons.add),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          context.read<LoginBloc>().add(
-                            const LoginRemoveEvent(),
-                          );
-                        },
-                        icon: const Icon(Icons.remove),
-                      ),
-                    ],
-                  ),
-                ],
+    return BlocListener<LoginBloc, LoginState>(
+      listenWhen: (previous, current) => previous.isAuthen != current.isAuthen,
+      listener: (context, state) {
+        if (state.isAuthen) {
+          Navigator.pushReplacementNamed(context, AppRoute.home);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Username or password is invalid")),
+          );
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Login Page"),
+          actions: [
+            IconButton(
+              onPressed: () {
+                Navigator.pushNamed(context, AppRoute.counter);
+              },
+              icon: const Icon(Icons.home),
+            ),
+          ],
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(18.0),
+          child: SingleChildScrollView(
+            // ໃສ່ກັນໄວ້ເວລາ Keyboard ເດັ້ງຂຶ້ນມາຈໍຈະບໍ່ Error
+            child: Card(
+              child: Container(
+                padding: const EdgeInsets.all(18.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ..._buildTextFields(),
+                    const SizedBox(height: 20),
+                    ..._buildButtons(),
+                    BlocBuilder<LoginBloc, LoginState>(
+                      builder: (context, state) {
+                        return Text(
+                          "Is Authen: ${state.isAuthen}",
+                          style: state.isAuthen
+                              ? const TextStyle(color: Colors.green)
+                              : const TextStyle(color: Colors.red),
+                        );
+                      },
+                    ),
+                    const Divider(), // ເສັ້ນຄັ່ນ
+                    Row(
+                      children: [
+                        BlocBuilder<LoginBloc, LoginState>(
+                          builder: (context, state) {
+                            return Text(
+                              "Count: ${state.count}",
+                              style: const TextStyle(color: Colors.blue),
+                            );
+                          },
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            context.read<LoginBloc>().add(const LoginAddEvent());
+                          },
+                          icon: const Icon(Icons.add),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            context.read<LoginBloc>().add(
+                              const LoginRemoveEvent(),
+                            );
+                          },
+                          icon: const Icon(Icons.remove),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
